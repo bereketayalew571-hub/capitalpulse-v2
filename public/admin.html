@@ -10,7 +10,9 @@
       --my: 50%;
     }
 
-    * {
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -184,12 +186,16 @@
     }
 
     .panel {
+      position: relative;
+      z-index: 2;
       padding: 22px;
       border-radius: 22px;
-      background: linear-gradient(160deg, rgba(36, 26, 8, 0.95), rgba(13, 9, 3, 0.99));
+      background: linear-gradient(160deg, rgba(36, 26, 8, 0.98), rgba(13, 9, 3, 1));
       border: 1px solid rgba(251, 191, 36, 0.34);
       box-shadow: 0 22px 48px rgba(0, 0, 0, 0.68);
-      margin-bottom: 24px;
+      margin-bottom: 28px;
+      overflow: hidden;
+      clear: both;
     }
 
     .panel-header {
@@ -208,13 +214,17 @@
     }
 
     .table-wrap {
+      width: 100%;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      position: relative;
     }
 
     table {
       width: 100%;
-      min-width: 840px;
+      min-width: 820px;
       border-collapse: collapse;
+      table-layout: auto;
     }
 
     th,
@@ -224,6 +234,19 @@
       border-bottom: 1px solid rgba(251, 191, 36, 0.16);
       font-size: 13.5px;
       vertical-align: middle;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .amount-cell {
+      max-width: 220px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .action-cell {
+      white-space: nowrap;
     }
 
     th {
@@ -232,7 +255,15 @@
       text-transform: uppercase;
       letter-spacing: 1px;
       font-weight: 800;
-      background: rgba(251, 191, 36, 0.08);
+      background: #1a1306;
+    }
+
+    tbody tr {
+      background: transparent;
+    }
+
+    tbody tr:hover {
+      background: rgba(251, 191, 36, 0.04);
     }
 
     .receipt-thumb {
@@ -263,6 +294,7 @@
       border-radius: 999px;
       font-size: 12px;
       font-weight: 800;
+      white-space: nowrap;
     }
 
     .pill-pending {
@@ -293,6 +325,10 @@
       margin-right: 6px;
       position: relative;
       z-index: 3;
+    }
+
+    .btn-action:last-child {
+      margin-right: 0;
     }
 
     .btn-action:disabled {
@@ -331,7 +367,7 @@
       justify-content: center;
       align-items: center;
       padding: 20px;
-      z-index: 50;
+      z-index: 120;
     }
 
     .modal-card {
@@ -396,7 +432,7 @@
 
     <div class="toast-banner" id="toastBanner"></div>
 
-    <section class="panel">
+    <section class="panel" id="investmentsSection">
       <div class="panel-header">
         <h2>1. Investment Submissions (View Receipt Before Approve / Reject)</h2>
       </div>
@@ -418,7 +454,7 @@
       </div>
     </section>
 
-    <section class="panel">
+    <section class="panel" id="withdrawalsSection">
       <div class="panel-header">
         <h2>2. Withdrawal Requests (Approve / Reject)</h2>
       </div>
@@ -512,6 +548,7 @@
 
     let currentInvestments = [];
     let currentWithdrawals = [];
+    let lastRenderedSignature = "";
 
     function showToast(msg, isError = false) {
       const banner = document.getElementById("toastBanner");
@@ -538,7 +575,7 @@
     document.getElementById("receiptModalCard").addEventListener("click", (e) => e.stopPropagation());
     document.getElementById("closeModalBtn").addEventListener("click", closeReceiptModal);
     document.getElementById("refreshBtn").addEventListener("click", () => {
-      if (isPinUnlocked()) loadAdminData();
+      if (isPinUnlocked()) loadAdminData(true);
     });
 
     function getPillClass(status) {
@@ -561,7 +598,14 @@
       return "";
     }
 
-    function mergeAndRenderFromStorageAndServer(serverInvestments = [], serverWithdrawals = []) {
+    function buildDataSignature(invs, wds) {
+      return JSON.stringify({
+        invs: invs.map((x) => [x.id, x.status, x.amount, x.accountName, x.uniqueCode, x.channel, x.receiptName]),
+        wds: wds.map((x) => [x.id, x.status, x.amount, x.accountName, x.method, x.accountNumber, x.invitesEarned, x.requiredInvites])
+      });
+    }
+
+    function mergeAndRenderFromStorageAndServer(serverInvestments = [], serverWithdrawals = [], force = false) {
       const localInvestments = JSON.parse(localStorage.getItem("capitalPulseAdminInvestments") || "[]");
       const mergedInvMap = new Map();
       serverInvestments.forEach((item, i) => {
@@ -583,7 +627,7 @@
           });
         }
       });
-      currentInvestments = Array.from(mergedInvMap.values());
+      const nextInvestments = Array.from(mergedInvMap.values());
 
       const localWithdrawals = JSON.parse(localStorage.getItem("capitalPulseAdminWithdrawals") || "[]");
       const mergedWdMap = new Map();
@@ -605,21 +649,30 @@
           });
         }
       });
-      currentWithdrawals = Array.from(mergedWdMap.values());
+      const nextWithdrawals = Array.from(mergedWdMap.values());
+
+      const nextSig = buildDataSignature(nextInvestments, nextWithdrawals);
+      if (!force && nextSig === lastRenderedSignature) {
+        return;
+      }
+
+      lastRenderedSignature = nextSig;
+      currentInvestments = nextInvestments;
+      currentWithdrawals = nextWithdrawals;
 
       renderInvestments();
       renderWithdrawals();
     }
 
-    async function loadAdminData() {
+    async function loadAdminData(force = false) {
       if (!isPinUnlocked()) return;
-      mergeAndRenderFromStorageAndServer([], []);
+      mergeAndRenderFromStorageAndServer([], [], force);
 
       try {
         const res = await fetch("/api/admin/overview", { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
-          mergeAndRenderFromStorageAndServer(data.investments || [], data.withdrawals || []);
+          mergeAndRenderFromStorageAndServer(data.investments || [], data.withdrawals || [], force);
         }
       } catch (_) {}
     }
@@ -642,7 +695,7 @@
           <td><strong>${inv.accountName || "Investor"}</strong></td>
           <td>${inv.uniqueCode || "-"}</td>
           <td>${inv.channel || "-"}</td>
-          <td><strong>${Number(inv.amount || 0).toLocaleString()} Birr</strong></td>
+          <td class="amount-cell"><strong>${Number(inv.amount || 0).toLocaleString()} Birr</strong></td>
           <td class="receipt-cell"></td>
           <td><span class="${getPillClass(inv.status)}">${inv.status || "Pending"}</span></td>
           <td class="action-cell"></td>
@@ -720,7 +773,7 @@
         tr.innerHTML = `
           <td><strong>${wd.accountName || "-"}</strong></td>
           <td>${wd.method || "-"} — ${wd.accountNumber || "-"}</td>
-          <td><strong>${Number(wd.amount || 0).toLocaleString()} Birr</strong></td>
+          <td class="amount-cell"><strong>${Number(wd.amount || 0).toLocaleString()} Birr</strong></td>
           <td>${inviteSummary}</td>
           <td><span class="${getPillClass(wd.status)}">${wd.status || "Pending"}</span></td>
           <td class="action-cell"></td>
@@ -791,6 +844,7 @@
         localStorage.setItem("capitalPulseAccount", JSON.stringify({ ...activeAccount, ...updatedUser }));
       }
 
+      lastRenderedSignature = buildDataSignature(currentInvestments, currentWithdrawals);
       renderInvestments();
       notifyLivePages({ target: "investment", id: targetInv.id, status });
       showToast(`Investment for ${targetInv.accountName || code} marked as ${status}.`);
@@ -812,6 +866,7 @@
       targetWd.decidedAt = Date.now();
       localStorage.setItem("capitalPulseAdminWithdrawals", JSON.stringify(currentWithdrawals));
 
+      lastRenderedSignature = buildDataSignature(currentInvestments, currentWithdrawals);
       renderWithdrawals();
       notifyLivePages({ target: "withdrawal", id: targetWd.id, status });
       showToast(`Withdrawal for ${targetWd.accountName || "User"} marked as ${status}.`);
@@ -854,7 +909,7 @@
 
     setInterval(() => {
       if (isPinUnlocked()) loadAdminData();
-    }, 1000);
+    }, 3000);
 
     applyPinState();
   </script>
