@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CapitalPulse — Investor Dashboard</title>
+  <style>
+    :root {
+      --mx: 50%;
+      --my: 50%;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #151108 0%, #070604 58%, #040302 100%);
+      color: #fffbeb;
+      padding: 28px 18px 64px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .cursor-light {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background: radial-gradient(
+        480px circle at var(--mx) var(--my),
+        rgba(251, 191, 36, 0.2),
+        rgba(245, 158, 11, 0.1) 40%,
+        transparent 75%
+      );
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .nav-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      color: #fcd34d;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 13.5px;
+      padding: 9px 15px;
+      border-radius: 11px;
+      background: rgba(38, 28, 9, 0.85);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      cursor: pointer;
+    }
+
+    h1 {
+      font-size: 32px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #fef08a, #fbbf24, #d97706);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #fde68a;
+      opacity: 0.85;
+      margin-bottom: 20px;
+    }
+
+    .admin-decision-banner {
+      display: none;
+      padding: 16px 20px;
+      border-radius: 16px;
+      margin-bottom: 22px;
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1.5;
+    }
+
+    .banner-process {
+      display: block;
+      background: rgba(251, 191, 36, 0.14);
+      border: 2px solid #fbbf24;
+      color: #fef08a;
+      font-weight: 900;
+      box-shadow: 0 10px 26px rgba(251, 191, 36, 0.16);
+    }
+
+    .banner-approved {
+      display: block;
+      background: rgba(22, 163, 74, 0.22);
+      border: 2px solid #22c55e;
+      color: #86efac;
+      font-weight: 900;
+      box-shadow: 0 12px 30px rgba(34, 197, 94, 0.22);
+    }
+
+    .banner-rejected {
+      display: block;
+      background: rgba(220, 38, 38, 0.24);
+      border: 2px solid #ef4444;
+      color: #ff4d4d;
+      font-weight: 900;
+      box-shadow: 0 12px 32px rgba(239, 68, 68, 0.28);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      padding: 18px;
+      border-radius: 18px;
+      background: linear-gradient(160deg, rgba(42, 30, 10, 0.92), rgba(16, 11, 4, 0.97));
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    .stat-label {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #fbbf24;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .status-text-process {
+      color: #fde047 !important;
+      font-weight: 900 !important;
+    }
+
+    .status-text-approved {
+      color: #4ade80 !important;
+      font-weight: 900 !important;
+    }
+
+    .status-text-rejected {
+      color: #ff4d4d !important;
+      font-weight: 900 !important;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+    }
+
+    .panel {
+      padding: 24px;
+      border-radius: 22px;
+      background: linear-gradient(160deg, rgba(36, 26, 8, 0.94), rgba(13, 9, 3, 0.98));
+      border: 1px solid rgba(251, 191, 36, 0.34);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.68);
+    }
+
+    .panel h2 {
+      font-size: 20px;
+      font-weight: 800;
+      color: #fef08a;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fde68a;
+      margin-bottom: 6px;
+    }
+
+    .tier-range-hint {
+      font-size: 12.5px;
+      color: #fbbf24;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(20, 14, 5, 0.95);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      color: #ffffff;
+      font-size: 14px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #fef08a, #f59e0b);
+      color: #1c1202;
+      font-weight: 900;
+      font-size: 15px;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .error-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      color: #fca5a5;
+      font-size: 13.5px;
+      font-weight: 800;
+      line-height: 1.45;
+      display: none;
+    }
+
+    .status-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1.5px solid rgba(251, 191, 36, 0.45);
+      color: #fef08a;
+      font-size: 14px;
+      font-weight: 900;
+      display: none;
+    }
+
+    .info-line {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(251, 191, 36, 0.07);
+      border: 1px solid rgba(251, 191, 36, 0.2);
+      margin-bottom: 12px;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    .info-line strong {
+      color: #fef08a;
+    }
+
+    .btn-withdraw-nav {
+      display: block;
+      text-align: center;
+      margin-top: 16px;
+      padding: 13px 16px;
+      border-radius: 12px;
+      text-decoration: none;
+      background: linear-gradient(135deg, #d97706, #b45309);
+      color: #fffbeb;
+      font-weight: 800;
+      font-size: 14px;
+      border: 1px solid rgba(254, 240, 138, 0.35);
+    }
+
+    @media (max-width: 860px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="cursor-light" aria-hidden="true"></div>
+
+  <div class="container">
+    <div class="top-bar">
+      <div class="nav-group">
+        <a href="/index.html" class="nav-link">&larr; Home</a>
+        <a href="/tiers.html" class="nav-link">Change Tier</a>
+      </div>
+      <div class="nav-group">
+        <button type="button" class="nav-link" id="syncStatusBtn">Refresh Status</button>
+        <a href="/withdraw-summary.html" class="nav-link">Withdrawal Summary</a>
+        <a href="/admin.html" class="nav-link">Admin Console</a>
+      </div>
+    </div>
+
+    <h1>Investor Dashboard</h1>
+    <p class="subtitle">
+      Submit your payment receipt after transferring to CBE or Telebirr, track approval, and view your +15% bonus balance.
+    </p>
+
+    <div class="admin-decision-banner" id="adminDecisionBanner"></div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Account &amp; Code</div>
+        <div class="stat-value" id="dashAccountName">Guest</div>
+        <div style="font-size: 12px; color: #fde68a; margin-top: 4px;" id="dashUniqueCode">CP-INV101</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Selected Tier</div>
+        <div class="stat-value" id="dashTierLabel">200 - 500 Birr</div>
+        <div style="font-size: 12px; color: #fde68a; margin-top: 4px;" id="dashCycleText">5 Days Cycle</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Approved Capital</div>
+        <div class="stat-value" id="dashApprovedAmount">0 Birr</div>
+        <div style="font-size: 12px; color: #fde68a; margin-top: 4px;" id="dashInvestStatus">Pending / None</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Total + 15% Bonus</div>
+        <div class="stat-value" id="dashTotalBonus">0 Birr</div>
+        <div style="font-size: 12px; color: #fde68a; margin-top: 4px;" id="dashInviteCount">0 Invites Earned</div>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <section class="panel">
+        <h2>Submit Investment &amp; Receipt</h2>
+        <form id="investForm" enctype="multipart/form-data">
+          <div class="field">
+            <label for="payChannel">Payment Method</label>
+            <select id="payChannel" name="channel">
+              <option value="CBE (1000648647992 - Bereket)">CBE — 1000648647992 (Bereket)</option>
+              <option value="Telebirr (0950874265 - Bereket)">Telebirr — 0950874265 (Bereket)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="investAmount">Investment Amount (Birr)</label>
+            <div class="tier-range-hint" id="tierRangeHint">Allowed range for selected tier: 200 - 500 Birr</div>
+            <input type="number" id="investAmount" name="amount" min="1" step="any" placeholder="e.g. 200 to 500" required />
+          </div>
+
+          <div class="field">
+            <label for="receiptFile">Upload Payment Receipt Image (Required)</label>
+            <input type="file" id="receiptFile" name="receipt" accept="image/*" required />
+          </div>
+
+          <button type="submit" class="btn-primary">Submit Investment for Approval</button>
+          <div class="error-box" id="investErrorBox"></div>
+          <div class="status-box" id="investStatusBox"></div>
+        </form>
+      </section>
+
+      <aside class="panel">
+        <h2>Payment &amp; Cycle Rules</h2>
+        <div class="info-line">
+          <strong>CBE Account:</strong> 1000648647992 — Name: <strong>Bereket</strong>
+        </div>
+        <div class="info-line">
+          <strong>Telebirr Account:</strong> 0950874265 — Name: <strong>Bereket</strong>
+        </div>
+        <div class="info-line">
+          <strong>Return Bonus:</strong> Once Admin approves your investment, your balance earns a <strong>+15% Bonus</strong> over a <strong>5-Day</strong> cycle.
+        </div>
+        <div class="info-line">
+          <strong>Referral Requirement:</strong> Invite friends using your unique code to unlock withdrawal eligibility for your selected tier.
+        </div>
+
+        <a href="/withdraw-summary.html" class="btn-withdraw-nav">Continue to Withdrawal Summary &rarr;</a>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const root = document.documentElement;
+    window.addEventListener("mousemove", (e) => {
+      root.style.setProperty("--mx", `${(e.clientX / window.innerWidth) * 100}%`);
+      root.style.setProperty("--my", `${(e.clientY / window.innerHeight) * 100}%`);
+    });
+
+    const tierCatalog = [
+      { label: "200 - 500 Birr", min: 200, max: 500, invites: 5, cycle: "5 Days" },
+      { label: "600 - 1,000 Birr", min: 600, max: 1000, invites: 6, cycle: "5 Days" },
+      { label: "1,100 - 1,500 Birr", min: 1100, max: 1500, invites: 7, cycle: "5 Days" },
+      { label: "1,600 - 2,000 Birr", min: 1600, max: 2000, invites: 8, cycle: "5 Days" },
+      { label: "2,100 - 3,000 Birr", min: 2100, max: 3000, invites: 9, cycle: "5 Days" },
+      { label: "4,000 - 5,000 Birr", min: 4000, max: 5000, invites: 10, cycle: "5 Days" },
+      { label: "5,001 - 10,000 Birr", min: 5001, max: 10000, invites: 11, cycle: "5 Days" },
+      { label: "10,001 - 20,000 Birr", min: 10001, max: 20000, invites: 12, cycle: "5 Days" }
+    ];
+
+    function findMatchingTierForAmount(val) {
+      return tierCatalog.find((t) => val >= t.min && val <= t.max) || null;
+    }
+
+    function getActiveTier() {
+      const saved = JSON.parse(localStorage.getItem("capitalPulseSelectedTier") || "{}") || {};
+      const min = Number(saved.min || 200);
+      const max = Number(saved.max || 500);
+      return {
+        label: saved.label || `${min.toLocaleString()} - ${max.toLocaleString()} Birr`,
+        min,
+        max,
+        requiredInvites: Number(saved.requiredInvites || 5),
+        cycle: saved.cycle || "5 Days"
+      };
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve) => {
+        if (!file) return resolve("");
+        const reader = new FileReader();
+        reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
+        reader.onerror = () => resolve("");
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function syncFromServerIfAvailable() {
+      try {
+        const res = await fetch("/api/admin/overview");
+        if (!res.ok) return;
+        const data = await res.json();
+        const serverInvestments = data.investments || [];
+        const serverUsers = data.users || [];
+
+        const account = JSON.parse(localStorage.getItem("capitalPulseAccount") || "{}") || {};
+        const users = JSON.parse(localStorage.getItem("capitalPulseUsers") || "{}");
+        const code = account.uniqueCode;
+        if (!code) return;
+
+        const matchingServerUser = serverUsers.find(
+          (u) => u && String(u.uniqueCode || "").toUpperCase() === String(code).toUpperCase()
+        );
+        const matchingInvs = serverInvestments.filter(
+          (inv) => inv && String(inv.uniqueCode || "").toUpperCase() === String(code).toUpperCase()
+        );
+
+        if (matchingServerUser || matchingInvs.length) {
+          const latestInv = matchingInvs[matchingInvs.length - 1];
+          const prevUser = users[code] || account;
+          const approvedSum = matchingInvs
+            .filter((i) => String(i.status || "").toLowerCase() === "approved")
+            .reduce((acc, i) => acc + Number(i.amount || 0), 0);
+
+          const finalApproved = Math.max(
+            Number(prevUser.approvedAmount || 0),
+            Number(matchingServerUser?.approvedAmount || 0),
+            approvedSum
+          );
+
+          let latestStatus = prevUser.latestInvestStatus || "No investment submitted yet";
+          if (latestInv) {
+            const st = String(latestInv.status || "Pending").toLowerCase();
+            if (st === "rejected") latestStatus = "Rejected by Admin";
+            else if (st === "approved") latestStatus = "Approved by Admin";
+            else latestStatus = "In Process";
+          }
+
+          const mergedUser = {
+            ...prevUser,
+            ...(matchingServerUser || {}),
+            approvedAmount: finalApproved,
+            latestInvestStatus: latestStatus
+          };
+
+          users[code] = mergedUser;
+          localStorage.setItem("capitalPulseUsers", JSON.stringify(users));
+          localStorage.setItem("capitalPulseAccount", JSON.stringify(mergedUser));
+        }
+      } catch (_) {}
+    }
+
+    function renderDecisionBanner(statusText, approvedAmount, latestInv) {
+      const banner = document.getElementById("adminDecisionBanner");
+      const statusEl = document.getElementById("dashInvestStatus");
+      const lower = String(statusText || "").toLowerCase();
+      const latestInvStatus = String(latestInv?.status || "").toLowerCase();
+
+      banner.className = "admin-decision-banner";
+      statusEl.className = "";
+
+      if (latestInvStatus === "rejected" || lower.includes("reject") || lower.includes("not accepted")) {
+        banner.classList.add("banner-rejected");
+        banner.textContent = "Sorry, your investment is not accepted by admin.";
+        statusEl.textContent = "Status: Not Accepted by Admin";
+        statusEl.classList.add("status-text-rejected");
+        return;
+      }
+
+      if (latestInvStatus === "approved" || lower.includes("approved by admin")) {
+        banner.classList.add("banner-approved");
+        banner.textContent = "Your investment is approved by admin.";
+        statusEl.textContent = "Status: Approved by Admin";
+        statusEl.classList.add("status-text-approved");
+        return;
+      }
+
+      if (latestInvStatus === "pending" || lower.includes("process") || lower.includes("pending")) {
+        banner.classList.add("banner-process");
+        banner.textContent = "Your investment is in process.";
+        statusEl.textContent = "Status: In Process";
+        statusEl.classList.add("status-text-process");
+        return;
+      }
+
+      banner.style.display = "none";
+      statusEl.textContent = approvedAmount > 0 ? "Status: Approved by Admin" : "Status: No investment submitted yet";
+    }
+
+    async function loadDashboardState() {
+      await syncFromServerIfAvailable();
+
+      const account = JSON.parse(localStorage.getItem("capitalPulseAccount") || "{}") || {};
+      const tier = getActiveTier();
+      const users = JSON.parse(localStorage.getItem("capitalPulseUsers") || "{}");
+      const refCounts = JSON.parse(localStorage.getItem("capitalPulseReferralCounts") || "{}");
+      const adminInvs = JSON.parse(localStorage.getItem("capitalPulseAdminInvestments") || "[]");
+
+      const code = account.uniqueCode || "CP-INV101";
+      const storedUser = users[code] || {};
+      const userInvs = adminInvs.filter(
+        (inv) => inv && String(inv.uniqueCode || "").toUpperCase() === String(code).toUpperCase()
+      );
+      const latestInv = userInvs[userInvs.length - 1] || null;
+
+      const approvedFromApprovedInvs = userInvs
+        .filter((inv) => String(inv.status || "").toLowerCase() === "approved")
+        .reduce((sum, inv) => sum + Number(inv.amount || 0), 0);
+
+      const approved = Math.max(
+        Number(storedUser.approvedAmount ?? account.approvedAmount ?? 0),
+        approvedFromApprovedInvs
+      );
+      const totalWithBonus = approved * 1.15;
+      const invites = Math.max(
+        Number(storedUser.inviteCount || 0),
+        Number(account.inviteCount || 0),
+        Number(refCounts[code] || 0)
+      );
+
+      let statusText = storedUser.latestInvestStatus || account.latestInvestStatus || "No investment submitted yet";
+      if (latestInv && latestInv.status) {
+        const st = String(latestInv.status).toLowerCase();
+        if (st === "rejected") statusText = "Not Accepted by Admin";
+        else if (st === "approved") statusText = "Approved by Admin";
+        else if (st === "pending") statusText = "In Process";
+      }
+
+      document.getElementById("dashAccountName").textContent = account.accountName || storedUser.accountName || "Investor";
+      document.getElementById("dashUniqueCode").textContent = `Code: ${code}`;
+      document.getElementById("dashTierLabel").textContent = tier.label;
+      document.getElementById("dashCycleText").textContent = `${tier.cycle} • Need ${tier.requiredInvites} Invites`;
+      document.getElementById("dashApprovedAmount").textContent = `${approved.toLocaleString()} Birr`;
+      document.getElementById("dashTotalBonus").textContent = `${totalWithBonus.toLocaleString(undefined, { maximumFractionDigits: 2 })} Birr`;
+      document.getElementById("dashInviteCount").textContent = `${invites} Invites Earned`;
+
+      renderDecisionBanner(statusText, approved, latestInv);
+
+      document.getElementById("tierRangeHint").textContent = `Allowed range for selected tier: ${tier.label}`;
+      document.getElementById("investAmount").placeholder = `Enter ${tier.min.toLocaleString()} to ${tier.max.toLocaleString()} Birr`;
+    }
+
+    function showAmountError(msg) {
+      const errBox = document.getElementById("investErrorBox");
+      const statusBox = document.getElementById("investStatusBox");
+      statusBox.style.display = "none";
+      errBox.textContent = msg;
+      errBox.style.display = "block";
+    }
+
+    function clearAmountError() {
+      const errBox = document.getElementById("investErrorBox");
+      errBox.textContent = "";
+      errBox.style.display = "none";
+    }
+
+    document.getElementById("investAmount").addEventListener("input", clearAmountError);
+    document.getElementById("receiptFile").addEventListener("change", clearAmountError);
+    document.getElementById("syncStatusBtn").addEventListener("click", loadDashboardState);
+
+    document.getElementById("investForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearAmountError();
+
+      const tier = getActiveTier();
+      const amount = Number(document.getElementById("investAmount").value);
+      const fileInput = document.getElementById("receiptFile");
+      const file = fileInput.files[0];
+
+      if (!amount || amount <= 0) {
+        showAmountError(`Please enter an amount between ${tier.min.toLocaleString()} and ${tier.max.toLocaleString()} Birr for your selected tier (${tier.label}).`);
+        return;
+      }
+
+      if (amount < tier.min || amount > tier.max) {
+        const matchingTier = findMatchingTierForAmount(amount);
+        if (matchingTier) {
+          showAmountError(
+            `You selected "${tier.label}" (${tier.min.toLocaleString()} - ${tier.max.toLocaleString()} Birr), so you cannot enter ${amount.toLocaleString()} Birr here. Please go back and select "${matchingTier.label}" if you want to invest ${amount.toLocaleString()} Birr.`
+          );
+        } else {
+          showAmountError(
+            `Amount must be between ${tier.min.toLocaleString()} and ${tier.max.toLocaleString()} Birr for your selected tier (${tier.label}).`
+          );
+        }
+        return;
+      }
+
+      if (!file) {
+        showAmountError("Please upload a payment receipt image before submitting.");
+        return;
+      }
+
+      const receiptDataUrl = await readFileAsDataUrl(file);
+      const account = JSON.parse(localStorage.getItem("capitalPulseAccount") || "{}") || {};
+      const channel = document.getElementById("payChannel").value;
+      const statusBox = document.getElementById("investStatusBox");
+
+      const accountName = account.accountName || "Investor";
+      const uniqueCode = account.uniqueCode || "CP-INV101";
+      const receiptName = file.name;
+
+      const adminList = JSON.parse(localStorage.getItem("capitalPulseAdminInvestments") || "[]");
+      const entry = {
+        id: "INV-" + Date.now(),
+        accountName,
+        uniqueCode,
+        channel,
+        amount,
+        tierMin: tier.min,
+        tierMax: tier.max,
+        requiredInvites: tier.requiredInvites,
+        receiptName,
+        receiptDataUrl,
+        status: "Pending"
+      };
+      adminList.push(entry);
+      localStorage.setItem("capitalPulseAdminInvestments", JSON.stringify(adminList));
+
+      const users = JSON.parse(localStorage.getItem("capitalPulseUsers") || "{}");
+      users[uniqueCode] = {
+        ...(users[uniqueCode] || account),
+        accountName,
+        uniqueCode,
+        latestInvestStatus: "In Process"
+      };
+      localStorage.setItem("capitalPulseUsers", JSON.stringify(users));
+      localStorage.setItem("capitalPulseAccount", JSON.stringify(users[uniqueCode]));
+
+      try {
+        const formData = new FormData();
+        formData.append("accountName", accountName);
+        formData.append("uniqueCode", uniqueCode);
+        formData.append("channel", channel);
+        formData.append("amount", String(amount));
+        formData.append("tierMin", String(tier.min));
+        formData.append("tierMax", String(tier.max));
+        formData.append("requiredInvites", String(tier.requiredInvites));
+        formData.append("receipt", file);
+        await fetch("/api/investments", { method: "POST", body: formData });
+      } catch (_) {}
+
+      statusBox.textContent = "Your investment is in process.";
+      statusBox.style.display = "block";
+      e.target.reset();
+      loadDashboardState();
+    });
+
+    window.addEventListener("storage", (event) => {
+      if (
+        event.key === "capitalPulseAdminInvestments" ||
+        event.key === "capitalPulseUsers" ||
+        event.key === "capitalPulseAccount"
+      ) {
+        loadDashboardState();
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) loadDashboardState();
+    });
+
+    setInterval(loadDashboardState, 2500);
+    loadDashboardState();
+  </script>
+</body>
+</html>
