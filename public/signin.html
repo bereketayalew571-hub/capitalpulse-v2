@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CapitalPulse — Sign In / Create Account</title>
+  <style>
+    :root {
+      --mx: 50%;
+      --my: 50%;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #060912;
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 26px 18px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .cursor-light {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background: radial-gradient(
+        460px circle at var(--mx) var(--my),
+        rgba(45, 212, 191, 0.22),
+        rgba(99, 102, 241, 0.14) 38%,
+        rgba(244, 114, 182, 0.08) 58%,
+        transparent 75%
+      );
+    }
+
+    .auth-card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 560px;
+      background: linear-gradient(165deg, rgba(22, 31, 56, 0.96), rgba(10, 15, 29, 0.99));
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 26px;
+      padding: 36px 28px;
+      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.72);
+    }
+
+    .back-link {
+      display: inline-block;
+      color: #93c5fd;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 13.5px;
+      color: #94a3b8;
+      line-height: 1.55;
+      margin-bottom: 22px;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .tab-btn {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(30, 41, 59, 0.75);
+      color: #cbd5e1;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #34d399, #2dd4bf);
+      color: #062826;
+      border-color: transparent;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #ffffff;
+      font-size: 14px;
+    }
+
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-wrap input {
+      padding-right: 74px;
+    }
+
+    .toggle-pass-btn {
+      position: absolute;
+      right: 8px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(30, 41, 59, 0.95);
+      color: #6ee7b7;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .toggle-pass-btn:hover {
+      border-color: #6ee7b7;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #6ee7b7, #93c5fd, #f9a8d4);
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .error-msg {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="cursor-light" aria-hidden="true"></div>
+
+  <div class="auth-card">
+    <a href="/index.html" class="back-link">&larr; Back to Home</a>
+    <h1>Sign In / Create Account</h1>
+    <p class="subtitle" id="authSubtitle">
+      Sign in with your registered Email and Password. New users can create an account below.
+    </p>
+
+    <div class="mode-tabs">
+      <button type="button" class="tab-btn active" id="tabSignin">Sign In</button>
+      <button type="button" class="tab-btn" id="tabCreate">Create Account</button>
+    </div>
+
+    <form id="authForm">
+      <div class="field" id="nameField" style="display: none;">
+        <label for="accountName">Account Name</label>
+        <input type="text" id="accountName" placeholder="e.g. Bereket Tadesse" />
+      </div>
+
+      <div class="field">
+        <label for="emailInput">Email Address</label>
+        <input type="email" id="emailInput" placeholder="e.g. bereket@example.com" required />
+      </div>
+
+      <div class="field">
+        <label for="passwordInput">Password</label>
+        <div class="password-wrap">
+          <input type="password" id="passwordInput" placeholder="Enter your password" required />
+          <button type="button" class="toggle-pass-btn" id="togglePasswordBtn" aria-label="Show password">Show</button>
+        </div>
+      </div>
+
+      <div class="field" id="codeField" style="display: none;">
+        <label for="uniqueCode">Your Unique Code (Optional — auto-generated if left empty)</label>
+        <input type="text" id="uniqueCode" placeholder="e.g. CP-BEREKET" />
+      </div>
+
+      <div class="field" id="referralField" style="display: none;">
+        <label for="inviterCode">Inviter Referral Code (Optional)</label>
+        <input type="text" id="inviterCode" placeholder="Enter inviter's unique code to add +1 invite" />
+      </div>
+
+      <button type="submit" class="btn-submit" id="submitBtn">Sign In &amp; Continue</button>
+      <div class="error-msg" id="errorMsg"></div>
+    </form>
+  </div>
+
+  <script>
+    const root = document.documentElement;
+    window.addEventListener("mousemove", (e) => {
+      root.style.setProperty("--mx", `${(e.clientX / window.innerWidth) * 100}%`);
+      root.style.setProperty("--my", `${(e.clientY / window.innerHeight) * 100}%`);
+    });
+
+    const passwordInput = document.getElementById("passwordInput");
+    const togglePasswordBtn = document.getElementById("togglePasswordBtn");
+
+    togglePasswordBtn.addEventListener("click", () => {
+      const isHidden = passwordInput.type === "password";
+      passwordInput.type = isHidden ? "text" : "password";
+      togglePasswordBtn.textContent = isHidden ? "Hide" : "Show";
+      togglePasswordBtn.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+    });
+
+    let mode = "signin";
+    const tabSignin = document.getElementById("tabSignin");
+    const tabCreate = document.getElementById("tabCreate");
+    const nameField = document.getElementById("nameField");
+    const nameInput = document.getElementById("accountName");
+    const codeField = document.getElementById("codeField");
+    const referralField = document.getElementById("referralField");
+    const submitBtn = document.getElementById("submitBtn");
+    const authSubtitle = document.getElementById("authSubtitle");
+    const errorMsg = document.getElementById("errorMsg");
+
+    function showError(msg) {
+      errorMsg.textContent = msg;
+      errorMsg.style.display = "block";
+    }
+
+    function clearError() {
+      errorMsg.textContent = "";
+      errorMsg.style.display = "none";
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      clearError();
+      passwordInput.type = "password";
+      togglePasswordBtn.textContent = "Show";
+      togglePasswordBtn.setAttribute("aria-label", "Show password");
+
+      if (mode === "signin") {
+        tabSignin.classList.add("active");
+        tabCreate.classList.remove("active");
+        nameField.style.display = "none";
+        nameInput.required = false;
+        codeField.style.display = "none";
+        referralField.style.display = "none";
+        submitBtn.textContent = "Sign In & Continue";
+        authSubtitle.textContent = "Sign in with your registered Email and Password.";
+      } else {
+        tabCreate.classList.add("active");
+        tabSignin.classList.remove("active");
+        nameField.style.display = "block";
+        nameInput.required = true;
+        codeField.style.display = "block";
+        referralField.style.display = "block";
+        submitBtn.textContent = "Create Account & Continue";
+        authSubtitle.textContent = "Create a new account with your Name, Email, and Password.";
+      }
+    }
+
+    tabSignin.addEventListener("click", () => setMode("signin"));
+    tabCreate.addEventListener("click", () => setMode("create"));
+
+    document.getElementById("authForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearError();
+
+      const email = document.getElementById("emailInput").value.trim().toLowerCase();
+      const password = passwordInput.value;
+      const accountName = nameInput.value.trim();
+      const customCode = document.getElementById("uniqueCode").value.trim().toUpperCase();
+      const inviterCode = document.getElementById("inviterCode").value.trim().toUpperCase();
+
+      if (!email || !password) {
+        showError("Please enter both Email and Password.");
+        return;
+      }
+
+      const localUsers = JSON.parse(localStorage.getItem("capitalPulseUsers") || "{}");
+      const localByEmail = {};
+      Object.values(localUsers).forEach((u) => {
+        if (u && u.email) {
+          localByEmail[String(u.email).trim().toLowerCase()] = u;
+        }
+      });
+
+      if (mode === "signin") {
+        const existing = localByEmail[email];
+        if (!existing) {
+          showError("No account found with this Email. Please switch to 'Create Account' first.");
+          return;
+        }
+        if (String(existing.password || "") !== password) {
+          showError("Incorrect password for this Email.");
+          return;
+        }
+
+        const code = String(existing.uniqueCode || "CP-INV101").toUpperCase();
+        const refCounts = JSON.parse(localStorage.getItem("capitalPulseReferralCounts") || "{}");
+        const count = Math.max(Number(existing.inviteCount || 0), Number(refCounts[code] || 0));
+        const activeAccount = { ...existing, uniqueCode: code, inviteCount: count };
+
+        localStorage.setItem("capitalPulseAccount", JSON.stringify(activeAccount));
+        localUsers[code] = activeAccount;
+        localStorage.setItem("capitalPulseUsers", JSON.stringify(localUsers));
+
+        window.location.href = "/tiers.html";
+        return;
+      }
+
+      if (!accountName) {
+        showError("Please enter your Account Name.");
+        return;
+      }
+      if (password.length < 4) {
+        showError("Password must be at least 4 characters.");
+        return;
+      }
+      if (localByEmail[email]) {
+        showError("An account with this Email already exists. Please use Sign In.");
+        return;
+      }
+
+      const generatedCode = customCode || ("CP-" + email.split("@")[0].replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 6) + Math.floor(10 + Math.random() * 89));
+
+      const newUser = {
+        accountName,
+        email,
+        password,
+        uniqueCode: generatedCode,
+        referredBy: inviterCode && inviterCode !== generatedCode ? inviterCode : "",
+        inviteCount: 0,
+        approvedAmount: 0,
+        latestInvestStatus: "No investment submitted yet"
+      };
+
+      const refCounts = JSON.parse(localStorage.getItem("capitalPulseReferralCounts") || "{}");
+
+      if (newUser.referredBy) {
+        if (!localUsers[newUser.referredBy]) {
+          localUsers[newUser.referredBy] = {
+            accountName: newUser.referredBy,
+            uniqueCode: newUser.referredBy,
+            referredBy: "",
+            inviteCount: 0,
+            approvedAmount: 0,
+            latestInvestStatus: "No investment submitted yet"
+          };
+        }
+        localUsers[newUser.referredBy].inviteCount = Number(localUsers[newUser.referredBy].inviteCount || 0) + 1;
+        refCounts[newUser.referredBy] = Number(refCounts[newUser.referredBy] || 0) + 1;
+      }
+
+      localUsers[generatedCode] = newUser;
+      localStorage.setItem("capitalPulseUsers", JSON.stringify(localUsers));
+      localStorage.setItem("capitalPulseReferralCounts", JSON.stringify(refCounts));
+      localStorage.setItem("capitalPulseAccount", JSON.stringify(newUser));
+
+      window.location.href = "/tiers.html";
+    });
+  </script>
+</body>
+</html>
