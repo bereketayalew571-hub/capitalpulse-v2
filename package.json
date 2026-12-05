@@ -1,0 +1,13 @@
+{
+  "name": "capitalpulse-v2",
+  "version": "1.0.0",
+  "description": "CapitalPulse 6-page investment and referral web platform",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.1"
+  }
+}
